@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>टोलिक पुरस्कार वितरण कार्यक्रम / Tollik Award Distribution</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; font-size: 1.4rem; margin-bottom: 5px; }
+        h2 { text-align: center; color: #7f8c8d; font-size: 1.1rem; font-weight: normal; margin-top: 0; }
+        .officer-block { border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px; background: #fafafa; position: relative; }
+        .form-group { margin-bottom: 10px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; color: #34495e; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 1rem; }
+        button { cursor: pointer; padding: 10px 20px; border: none; border-radius: 5px; font-weight: bold; transition: 0.3s; }
+        .btn-add { background: #27ae60; color: white; width: 100%; margin-bottom: 20px; }
+        .btn-add:hover { background: #219150; }
+        .btn-remove { background: #e74c3c; color: white; position: absolute; top: 10px; right: 10px; padding: 5px 10px; font-size: 0.8rem; }
+        .btn-submit { background: #2980b9; color: white; width: 100%; font-size: 1.1rem; padding: 15px; }
+        .btn-submit:hover { background: #21618c; }
+        .btn-submit:disabled { background: #95a5a6; cursor: not-allowed; }
+        #message { text-align: center; margin-top: 20px; font-weight: bold; }
+        .success { color: #27ae60; }
+        .error { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>टोलिक पुरस्कार वितरण कार्यक्रम</h1>
+    <h2>TOLIC Award Distribution Program (10-12-2026)</h2>
+    
+    <form id="registrationForm">
+        <div id="officersContainer">
+            <!-- Officer blocks will be added here -->
+        </div>
+
+        <button type="button" class="btn-add" onclick="addOfficer()">+ Add Another Officer / अन्य अधिकारी जोड़ें</button>
+        
+        <button type="submit" class="btn-submit" id="submitBtn">Submit  /  सबमिट करें</button>
+    </form>
+    
+    <div id="message"></div>
+</div>
+
+<script>
+    // REPLACE THIS WITH YOUR DEPLOYED WEB APP URL
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwmmpF2MuWyy6cV9y36iW2DQxbAOEFgV3lNmoS98PqBNq1Ib7Rxc_Q5es9wx3ZvkibW_g/exec';
+
+    let officerCount = 0;
+
+    // Function to add an officer block
+    function addOfficer() {
+        officerCount++;
+        const container = document.getElementById('officersContainer');
+        
+        const div = document.createElement('div');
+        div.className = 'officer-block';
+        div.id = `officer-${officerCount}`;
+        
+        div.innerHTML = `
+            <button type="button" class="btn-remove" onclick="removeOfficer(${officerCount})">Remove / हटाएं</button>
+            <h3 style="margin-top:0; font-size:1rem; color:#2c3e50;">Officer ${officerCount} / अधिकारी ${officerCount}</h3>
+            
+            <div class="form-group">
+                <label>Name / नाम</label>
+                <input type="text" class="officer-name" placeholder="Enter Full Name" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Designation / पदनाम </label>
+                <input type="text" class="officer-designation" placeholder="Enter Designation" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Office Name / कार्यालय का नाम</label>
+                <input type="text" class="officer-office" placeholder="Enter Office Name" required>
+            </div>
+        `;
+        
+        container.appendChild(div);
+    }
+
+    function removeOfficer(id) {
+        const block = document.getElementById(`officer-${id}`);
+        if (block) {
+            block.remove();
+        }
+    }
+
+    // Add first officer block on load
+    window.onload = addOfficer;
+
+    // Handle Form Submission
+    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('message');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting... / सबमिट हो रहा है...';
+        messageDiv.textContent = '';
+
+        // Collect data from all officer blocks
+        const blocks = document.querySelectorAll('.officer-block');
+        const officers = [];
+
+        blocks.forEach(function(block) {
+            const name = block.querySelector('.officer-name').value.trim();
+            const designation = block.querySelector('.officer-designation').value.trim();
+            const office = block.querySelector('.officer-office').value.trim();
+
+            // Only add if at least one field is filled (though HTML validation usually prevents this)
+            if (name || designation || office) {
+                officers.push({
+                    name: name,
+                    designation: designation,
+                    office: office
+                });
+            }
+        });
+
+        if (officers.length === 0) {
+            messageDiv.textContent = 'Please add at least one officer. / कृपया कम से कम एक अधिकारी जोड़ें।';
+            messageDiv.className = 'error';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit  / सबमिट करें';
+            return;
+        }
+
+        // Send data to Google Apps Script
+        fetch(WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors', // Important for simple POST from GitHub to GAS
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ officers: officers })
+        })
+        .then(() => {
+            // Note: 'no-cors' means we can't read the response easily, 
+            // so we assume success if fetch didn't throw an error.
+            messageDiv.textContent = 'Registration Successful! / पंजीकरण सफल रहा!';
+            messageDiv.className = 'success';
+            document.getElementById('registrationForm').reset();
+            document.getElementById('officersContainer').innerHTML = '';
+            officerCount = 0;
+            addOfficer(); // Add a fresh first block
+        })
+        .catch((error) => {
+            console.error('Error:', error);
+            messageDiv.textContent = 'Error submitting form. Please try again. / फॉर्म सबमिट करने में त्रुटि।';
+            messageDiv.className = 'error';
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Registration / पंजीकरण सबमिट करें';
+        });
+    });
+</script>
+
+</body>
+</html>
